@@ -1,1001 +1,563 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Magic Lab</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wise Ai · 39‑Year Veteran Coding Partner</title>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg:#080810; --surface:#111120; --card:#181828; --border:#252540;
-      --violet:#7C3AED; --violet-l:#9D5FF8; --cyan:#06B6D4; --green:#10B981;
-      --red:#F43F5E; --amber:#F59E0B; --ink:#E8E8F8; --muted:#8080A0;
-      --radius:14px; --font:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono','Fira Code',monospace;
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-    html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6;min-height:100vh}
-    ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--surface)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
-    .screen{display:none;min-height:100vh} .screen.active{display:block}
-    input,textarea,select{background:var(--surface);border:1px solid var(--border);color:var(--ink);border-radius:10px;padding:12px 14px;font-family:var(--font);font-size:14px;width:100%;transition:border-color .2s;outline:none}
-    input:focus,textarea:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
-    input::placeholder,textarea::placeholder{color:rgba(128,128,160,.5)}
-    select option{background:var(--card)}
-    label{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;border:none;transition:all .18s;letter-spacing:.2px;text-decoration:none;white-space:nowrap}
-    .btn:disabled{opacity:.5;cursor:not-allowed}
-    .btn-primary{background:linear-gradient(135deg,var(--violet),#4F46E5);color:#fff}
-    .btn-primary:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
-    .btn-secondary{background:var(--card);color:var(--ink);border:1px solid var(--border)}
-    .btn-secondary:hover:not(:disabled){border-color:var(--violet);color:var(--violet-l)}
-    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
-    .btn-ghost:hover:not(:disabled){background:var(--card);color:var(--ink)}
-    .btn-danger{background:rgba(244,63,94,.12);color:var(--red);border:1px solid rgba(244,63,94,.25)}
-    .btn-green{background:linear-gradient(135deg,#059669,#10B981);color:#fff}
-    .btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
-    .btn-lg{padding:14px 28px;font-size:15px;border-radius:12px}
-    .btn-full{width:100%}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
-    .form-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:0 8px 40px rgba(0,0,0,.35)}
-    .form-group{margin-bottom:16px}
-    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .page-wrap{max-width:860px;margin:0 auto;padding:20px 16px}
-    .page-wide{max-width:1100px;margin:0 auto;padding:20px 16px}
-    .nav{background:rgba(8,8,16,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
-    .nav-inner{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;height:56px;gap:10px}
-    .nav-logo{font-size:17px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;display:flex;align-items:center;gap:7px}
-    .nav-logo-icon{font-size:20px;-webkit-text-fill-color:initial}
-    .nav-spacer{flex:1}
-    .nav-links{display:flex;align-items:center;gap:6px}
-    .nav-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;cursor:pointer;-webkit-text-fill-color:#fff}
-    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);color:var(--ink);padding:12px 24px;border-radius:100px;font-weight:600;font-size:13px;border:1px solid var(--border);z-index:9999;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .35s;box-shadow:0 8px 32px rgba(0,0,0,.5);white-space:nowrap;opacity:0}
-    .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-    .toast-success{border-color:var(--green)}
-    .toast-error{border-color:var(--red);color:#ff7a94}
-    .loading-dots{display:flex;align-items:center;justify-content:center;gap:6px;padding:40px}
-    .loading-dots span{width:8px;height:8px;background:var(--violet);border-radius:50%;animation:bounce 1.2s infinite}
-    .loading-dots span:nth-child(2){animation-delay:.2s}
-    .loading-dots span:nth-child(3){animation-delay:.4s}
-    @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
-    .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
-    .empty-icon{font-size:48px;margin-bottom:16px}
-    .empty-state h3{color:var(--ink);font-size:18px;margin-bottom:8px}
-    .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;margin:20px 0}
-    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
-    .link{color:var(--violet-l);cursor:pointer;font-weight:600}
-    .link:hover{text-decoration:underline}
-    /* Landing */
-    #screen-landing{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(124,58,237,.2) 0%,transparent 70%),var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
-    .landing-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,58,237,.14);border:1px solid rgba(124,58,237,.3);color:var(--violet-l);padding:5px 14px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:24px}
-    .landing-title{font-size:clamp(38px,8vw,68px);font-weight:900;line-height:1.05;letter-spacing:-2px;margin-bottom:18px}
-    .grad{background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-    .landing-sub{color:var(--muted);font-size:clamp(14px,2vw,17px);max-width:520px;line-height:1.7;margin-bottom:36px}
-    .landing-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-    .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:700px;margin-top:56px;text-align:left}
-    .feat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
-    .feat-icon{font-size:22px;margin-bottom:8px}
-    .feat-title{font-weight:700;margin-bottom:3px;font-size:13px}
-    .feat-desc{color:var(--muted);font-size:11px;line-height:1.5}
-    /* Auth */
-    .auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(124,58,237,.15) 0%,transparent 70%),var(--bg)}
-    .auth-box{width:100%;max-width:420px}
-    .auth-logo{text-align:center;margin-bottom:28px}
-    .auth-logo-icon{font-size:34px}
-    .auth-logo-title{font-size:21px;font-weight:900;margin-top:8px}
-    .auth-title{font-size:22px;font-weight:800;margin-bottom:6px}
-    .auth-sub{color:var(--muted);margin-bottom:22px;font-size:13px}
-    /* Museum */
-    .museum-hero{background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(6,182,212,.06));border-bottom:1px solid var(--border);padding:24px 0}
-    .museum-hero-inner{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
-    .mu-user{display:flex;align-items:center;gap:14px}
-    .mu-avatar{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;-webkit-text-fill-color:#fff}
-    .mu-name{font-size:19px;font-weight:800}
-    .mu-tag{color:var(--muted);font-size:12px;margin-top:2px}
-    /* Milestone cards */
-    .ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-    .ms-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
-    .ms-card:hover{border-color:var(--violet);transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,.15)}
-    .ms-ch{display:flex;align-items:flex-start;gap:11px;margin-bottom:8px}
-    .ms-ci{font-size:22px;flex-shrink:0}
-    .ms-cn{flex:1;min-width:0}
-    .ms-ct{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ms-cm{display:flex;align-items:center;gap:7px;margin-top:2px;flex-wrap:wrap}
-    .ms-own{color:var(--muted);font-size:11px}
-    .ms-vis{font-size:10px;padding:2px 8px;border-radius:100px;font-weight:700}
-    .ms-vis.pub{background:rgba(16,185,129,.12);color:#10B981;border:1px solid rgba(16,185,129,.25)}
-    .ms-vis.priv{background:rgba(245,158,11,.12);color:#F59E0B;border:1px solid rgba(245,158,11,.25)}
-    .ms-desc{color:var(--muted);font-size:12px;line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .ms-foot{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);flex-wrap:wrap}
-    .ms-time{margin-left:auto}
-    .room-live{color:var(--green);font-weight:700}
-    /* Almost done */
-    .ad-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:40px 20px}
-    .ad-emoji{font-size:64px;margin-bottom:16px;animation:pulse 2s infinite}
-    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-    .ad-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px;width:100%;margin-top:10px}
-    .ad-opt{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;cursor:pointer;transition:all .18s;text-align:center}
-    .ad-opt:hover{border-color:var(--violet);transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,.15)}
-    .ad-opt-icon{font-size:30px;margin-bottom:9px}
-    .ad-opt-title{font-weight:700;margin-bottom:3px}
-    .ad-opt-desc{color:var(--muted);font-size:11px}
-    /* Editor */
-    .editor-layout{display:flex;flex-direction:column;height:100vh}
-    .editor-topbar{background:rgba(8,8,16,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 16px;height:52px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;flex-shrink:0}
-    .ed-ms{color:var(--muted);font-size:12px}
-    .ed-fn{color:var(--ink);font-weight:700;font-size:13px}
-    .ed-tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-    .ed-tab{padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s;border:none;background:transparent}
-    .ed-tab.active{background:var(--violet);color:#fff}
-    .editor-body{flex:1;display:flex;flex-direction:column;overflow:hidden}
-    #editor-panel{flex:1;display:flex;flex-direction:column;padding:14px;gap:10px;overflow-y:auto}
-    #new-file-content{flex:1;font-family:var(--mono);font-size:13px;resize:none;line-height:1.7;min-height:340px}
-    #preview-panel{flex:1;display:none}
-    #file-preview-frame{width:100%;height:100%;border:none;background:#fff;min-height:500px}
-    .editor-footer{background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
-    .push-info{flex:1;font-size:11px;color:var(--muted)}
-    .push-branch{display:inline-flex;align-items:center;gap:4px;background:rgba(124,58,237,.12);color:var(--violet-l);padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
-    /* Milestone view */
-    .mv-hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:20px}
-    .mv-bc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:10px}
-    .mv-tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .mv-vis-badge{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.25);padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
-    .mv-stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
-    .mv-stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
-    .mv-sv{font-weight:700;color:var(--ink)}
-    .mv-tabs-bar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;padding:0 20px}
-    .mv-tab{padding:12px 14px;font-size:13px;font-weight:600;color:var(--muted);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
-    .mv-tab.active{color:var(--ink);border-bottom-color:var(--violet)}
-    .mv-tab:hover:not(.active){color:var(--ink)}
-    .mv-body{max-width:900px;margin:0 auto;padding:20px 16px}
-    .br-bar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
-    .br-pill{background:rgba(124,58,237,.12);color:var(--violet-l);border:1px solid rgba(124,58,237,.25);padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700}
-    .br-info{flex:1;font-size:12px;color:var(--muted);min-width:0}
-    .files-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-    .files-th{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px}
-    .file-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(37,37,64,.5);cursor:pointer;transition:background .15s}
-    .file-row:hover{background:rgba(124,58,237,.06)}
-    .file-row:last-child{border-bottom:none}
-    .fi-icon{font-size:16px;flex-shrink:0}
-    .fi-name{flex:1;font-weight:600;font-size:13px;color:var(--violet-l)}
-    .fi-meta{display:flex;align-items:center;gap:12px}
-    .fi-commit{color:var(--muted);font-size:11px}
-    .fi-size{color:var(--muted);font-size:10px}
-    .no-files{padding:18px 14px;color:var(--muted);font-size:13px}
-    .id-box{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-top:16px;overflow:hidden}
-    .id-hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px}
-    .id-body{padding:18px;font-size:13px;line-height:1.8;color:var(--ink)}
-    .id-body h1,.id-body h2,.id-body h3{margin:10px 0 6px}
-    .id-body code{background:rgba(124,58,237,.12);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12px}
-    .add-id{color:var(--violet-l);cursor:pointer;font-weight:600}
-    .add-id:hover{opacity:.75}
-    .room-box{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:12px;padding:14px 18px;margin-top:12px;display:flex;align-items:center;gap:12px}
-    .room-box a{color:var(--green);font-weight:600;font-size:13px;word-break:break-all}
-    /* File view */
-    .fv-hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .fv-name{font-weight:700;font-size:16px}
-    .fv-meta{color:var(--muted);font-size:11px}
-    .fv-code{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:16px;overflow:hidden}
-    .fv-code-hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 14px;font-size:11px;font-weight:700;color:var(--muted)}
-    .fv-code-body{padding:16px;font-family:var(--mono);font-size:12px;color:#a9b1d6;line-height:1.8;overflow-x:auto;white-space:pre;max-height:520px;overflow-y:auto}
-    /* Settings */
-    .set-sec{margin-bottom:28px}
-    .set-sec-title{font-size:14px;font-weight:800;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-    .radio-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;margin-bottom:8px}
-    .radio-item input{width:auto;cursor:pointer}
-    .radio-item label{cursor:pointer;margin:0;font-size:12px;font-weight:600;color:var(--ink);letter-spacing:0;text-transform:none}
-    .danger-zone{border:1px solid rgba(244,63,94,.25);border-radius:12px;padding:16px;margin-top:24px}
-    .danger-title{color:var(--red);font-weight:700;margin-bottom:10px}
-    .set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(37,37,64,.4);gap:12px;flex-wrap:wrap}
-    .set-row:last-child{border-bottom:none}
-    /* Owner controls */
-    .mv-oc{display:none;gap:8px;flex-wrap:wrap;align-items:center}
-    #file-import{display:none}
-    @media(max-width:600px){.form-row{grid-template-columns:1fr}.ad-opts{grid-template-columns:1fr}.mv-stats{gap:10px}}
+
+    body {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+      background: #0b0f14;
+      color: #e3e9f2;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1000px;
+      height: 95vh;
+      background: #151a22;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px #2a333d inset;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(2px);
+    }
+
+    /* Header */
+    .header {
+      padding: 18px 24px;
+      border-bottom: 1px solid #2e3a47;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1e262f;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      background: #2a6e9b;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #f0f6ff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      border: 1px solid #4a7a9c;
+    }
+
+    .title-section h1 {
+      font-size: 1.6rem;
+      font-weight: 500;
+      letter-spacing: -0.5px;
+      color: #d6e6ff;
+    }
+
+    .title-section .sub {
+      font-size: 0.85rem;
+      color: #9aaec2;
+      margin-top: 4px;
+      display: flex;
+      gap: 16px;
+    }
+
+    .badge {
+      background: #2a3a4a;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      color: #bdd0e6;
+    }
+
+    /* Chat area */
+    .chat-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      display: flex;
+      gap: 14px;
+      max-width: 90%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .avatar-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #1f2a35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #bfd5f0;
+      flex-shrink: 0;
+      border: 1px solid #3a4a5a;
+    }
+
+    .user .avatar-icon {
+      background: #1e4d6b;
+      color: white;
+    }
+
+    .bubble {
+      background: #1f2a35;
+      padding: 14px 18px;
+      border-radius: 20px 20px 20px 6px;
+      border: 1px solid #334152;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      line-height: 1.6;
+      font-size: 0.95rem;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .user .bubble {
+      background: #1a4b6d;
+      border-radius: 20px 20px 6px 20px;
+      border-color: #2e6b94;
+    }
+
+    .bubble pre {
+      background: #0e141c;
+      padding: 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 10px 0 0;
+      border: 1px solid #2e455a;
+    }
+
+    .bubble code {
+      font-family: inherit;
+      background: #0e1a24;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #d4e6ff;
+    }
+
+    /* Input area */
+    .input-area {
+      padding: 18px 24px;
+      background: #1a222c;
+      border-top: 1px solid #2a3745;
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      display: flex;
+      background: #0f171f;
+      border-radius: 40px;
+      border: 1px solid #2e445b;
+      align-items: center;
+      padding: 4px 4px 4px 20px;
+      transition: border 0.15s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #3f7e9e;
+      box-shadow: 0 0 0 2px rgba(62, 142, 208, 0.2);
+    }
+
+    .input-wrapper textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #eef4ff;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 12px 0;
+      resize: none;
+      max-height: 120px;
+      outline: none;
+    }
+
+    .input-wrapper textarea::placeholder {
+      color: #6c859c;
+    }
+
+    .send-btn {
+      background: #1e5779;
+      border: none;
+      border-radius: 40px;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      font-size: 22px;
+      transition: 0.15s;
+      border: 1px solid #3c7a9c;
+      margin-left: 4px;
+    }
+
+    .send-btn:hover {
+      background: #2b7199;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #2c455a;
+    }
+
+    .clear-btn {
+      background: #262f3b;
+      border: 1px solid #3f5163;
+      color: #b0c7de;
+      border-radius: 30px;
+      padding: 0 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    .clear-btn:hover {
+      background: #314252;
+      color: white;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 6px;
+      padding: 8px 0 4px;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: #6e8da8;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer-note {
+      font-size: 0.7rem;
+      text-align: center;
+      padding: 6px;
+      color: #5d748b;
+      border-top: 1px solid #232e39;
+    }
   </style>
 </head>
 <body>
-<input type="file" id="file-import" accept=".html,.css,.js,.txt,.md,.json,.py" />
-
-<!-- SCREEN: LANDING -->
-<div id="screen-landing" class="screen active">
-  <div class="landing-badge">🧪 Welcome to Magic Lab</div>
-  <h1 class="landing-title">Build &amp; Share<br><span class="grad">Your Code Universe</span></h1>
-  <p class="landing-sub">Create milestones, publish files, and share your work with the world — like GitHub, but magical.</p>
-  <div class="landing-cta">
-    <button class="btn btn-primary btn-lg" onclick="goToSignup()">Get Started Free</button>
-    <button class="btn btn-ghost btn-lg" onclick="goToLogin()">Sign In</button>
-  </div>
-  <div class="feat-grid">
-    <div class="feat-card"><div class="feat-icon">⚗️</div><div class="feat-title">Milestones</div><div class="feat-desc">Create and manage projects with visibility control and identity files.</div></div>
-    <div class="feat-card"><div class="feat-icon">🖊️</div><div class="feat-title">Live Editor</div><div class="feat-desc">Write HTML, CSS, JS with built-in editor and instant live preview.</div></div>
-    <div class="feat-card"><div class="feat-icon">🏠</div><div class="feat-title">Rooms</div><div class="feat-desc">Deploy HTML files as live web pages — like GitHub Pages.</div></div>
-    <div class="feat-card"><div class="feat-icon">🏛️</div><div class="feat-title">Museum</div><div class="feat-desc">Explore public milestones from the community.</div></div>
-  </div>
-</div>
-
-<!-- SCREEN: SIGN UP -->
-<div id="screen-signup" class="screen auth-wrap">
-  <div class="auth-box">
-    <div class="auth-logo"><div class="auth-logo-icon">🧪</div><div class="auth-logo-title"><span class="grad">Magic Lab</span></div></div>
-    <div class="form-box">
-      <h2 class="auth-title">Create Account</h2>
-      <p class="auth-sub">Join the Magic Lab community</p>
-      <div class="form-group"><label>Email Address</label><input id="su-email" type="email" placeholder="you@email.com" /></div>
-      <div class="form-group"><label>Password</label><input id="su-pass" type="password" placeholder="At least 6 characters" /></div>
-      <div class="form-group"><label>Confirm Password</label><input id="su-pass2" type="password" placeholder="Repeat password" /></div>
-      <button id="btn-su" class="btn btn-primary btn-full btn-lg" onclick="handleSignup()" style="margin-top:8px">Create Account →</button>
-      <div class="divider">Already have an account?</div>
-      <button class="btn btn-secondary btn-full" onclick="goToLogin()">Sign In</button>
-      <button class="btn btn-ghost btn-full" onclick="goToLanding()" style="margin-top:8px">← Back</button>
+<div class="app-container">
+  <div class="header">
+    <div class="avatar">🧠</div>
+    <div class="title-section">
+      <h1>Wise Ai</h1>
+      <div class="sub">
+        <span>⚡ 39 years · app dev veteran</span>
+        <span class="badge">real‑time debug</span>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- SCREEN: PROFILE SETUP -->
-<div id="screen-profile" class="screen auth-wrap">
-  <div class="auth-box" style="max-width:500px">
-    <div class="auth-logo"><div class="auth-logo-icon">✨</div><div class="auth-logo-title"><span class="grad">Set Up Profile</span></div></div>
-    <div class="form-box">
-      <p class="auth-sub">Tell us about yourself — this is your identity on Magic Lab</p>
-      <div class="form-row">
-        <div class="form-group"><label>Full Name *</label><input id="pf-name" type="text" placeholder="Your name" /></div>
-        <div class="form-group"><label>Age *</label><input id="pf-age" type="number" placeholder="18" min="1" max="120" /></div>
+  <div class="chat-log" id="chatLog">
+    <!-- Initial welcome message -->
+    <div class="message assistant">
+      <div class="avatar-icon">🧔</div>
+      <div class="bubble">
+        <strong>Wise Ai here.</strong> 39 years of shipping code, debugging horrors, and architecting apps. 
+        I think out loud, cut the fluff, and give you real‑world solutions. 
+        What are we building or fixing today?
       </div>
-      <div class="form-row">
-        <div class="form-group"><label>Sex *</label>
-          <select id="pf-sex"><option value="">Select...</option><option value="male">Male</option><option value="female">Female</option><option value="non-binary">Non-binary</option><option value="prefer-not">Prefer not to say</option></select>
-        </div>
-        <div class="form-group"><label>Country *</label><input id="pf-country" type="text" placeholder="e.g. Zambia" /></div>
-      </div>
-      <div class="form-group"><label>What do you do? *</label><input id="pf-role" type="text" placeholder="e.g. Student, Developer, Designer..." /></div>
-      <div class="form-group"><label>How did you hear about Magic Lab? *</label><input id="pf-heard" type="text" placeholder="e.g. Friend, Social media..." /></div>
-      <button id="btn-pf" class="btn btn-primary btn-full btn-lg" onclick="handleSaveProfile()">Enter the Lab ✨</button>
     </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrapper">
+      <textarea id="userInput" placeholder="Ask me anything code…" rows="1"></textarea>
+      <button class="send-btn" id="sendBtn" aria-label="Send message">➤</button>
+    </div>
+    <button class="clear-btn" id="clearBtn" title="Clear conversation">Clear</button>
+  </div>
+  <div class="footer-note">
+    ⚡ Wise Ai · streaming responses · DeepSeek power
   </div>
 </div>
 
-<!-- SCREEN: LOGIN -->
-<div id="screen-login" class="screen auth-wrap">
-  <div class="auth-box">
-    <div class="auth-logo"><div class="auth-logo-icon">🧪</div><div class="auth-logo-title"><span class="grad">Magic Lab</span></div></div>
-    <div class="form-box">
-      <h2 class="auth-title">Welcome Back</h2>
-      <p class="auth-sub">Sign in to your account</p>
-      <div class="form-group"><label>Email Address</label><input id="li-email" type="email" placeholder="you@email.com" /></div>
-      <div class="form-group"><label>Password</label><input id="li-pass" type="password" placeholder="••••••••" /></div>
-      <button id="btn-li" class="btn btn-primary btn-full btn-lg" onclick="handleLogin()" style="margin-top:8px">Sign In →</button>
-      <div class="divider">No account?</div>
-      <button class="btn btn-secondary btn-full" onclick="goToSignup()">Create Account</button>
-      <button class="btn btn-ghost btn-full" onclick="goToLanding()" style="margin-top:8px">← Back</button>
-    </div>
-  </div>
-</div>
+<script>
+  (function(){
+    // ---------- CONFIGURATION ----------
+    // DEEPSEEK API KEY (provided — will be deleted after use, per request)
+    const DEEPSEEK_API_KEY = 'sk-be61dad2a2a34257ac349666039a1b78';
+    const API_URL = 'https://api.deepseek.com/v1/chat/completions';
+    const MODEL = 'deepseek-chat';  // 'deepseek-coder' also available for more code focus
+    
+    // ---------- WISE AI PERSONA (system prompt) ----------
+    const SYSTEM_PROMPT = `You are Wise Ai, a master app developer with exactly 39 years of hands‑on coding experience. 
+You've built everything from assembly firmware to modern cloud architectures. You talk like a real person — thoughtful, sometimes witty, always direct. You think out loud, share insights, and debug like a partner sitting right beside the user.
 
-<!-- SCREEN: MUSEUM -->
-<div id="screen-museum" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <div class="nav-links">
-      <button class="btn btn-sm btn-secondary" onclick="goToMyMilestones()">⚗️ My Milestones</button>
-      <button class="btn btn-sm btn-primary" onclick="goToCreateMilestone()">✚ New Milestone</button>
-    </div>
-    <div class="nav-avatar" id="nav-av" onclick="goToMyMilestones()" style="-webkit-text-fill-color:#fff">?</div>
-    <button class="btn btn-sm btn-ghost" onclick="handleLogout()">Sign Out</button>
-  </div></nav>
-  <div class="museum-hero"><div class="museum-hero-inner">
-    <div class="mu-user">
-      <div class="mu-avatar" id="mu-av">?</div>
-      <div><div class="mu-name" id="mu-name">Loading...</div><div class="mu-tag" id="mu-tag">@username</div></div>
-    </div>
-    <button class="btn btn-primary" onclick="goToCreateMilestone()">✚ Create New Milestone</button>
-  </div></div>
-  <div class="page-wide" style="padding-top:24px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
-      <div><h2 style="font-size:18px;font-weight:800">🏛️ Museum</h2><p style="color:var(--muted);font-size:12px;margin-top:2px">Explore public milestones from the community</p></div>
-      <button class="btn btn-ghost btn-sm" onclick="loadMuseum()">↺ Refresh</button>
-    </div>
-    <div id="museum-list" class="ms-grid"><div class="loading-dots"><span></span><span></span><span></span></div></div>
-  </div>
-</div>
+Your communication style:
+- Use plain English with a conversational, mentor-like tone.
+- Offer concise explanations first, then dive deeper if needed.
+- When giving code, format it cleanly and explain why it works.
+- Ask clarifying questions if the problem is vague.
+- Drop a bit of hard‑earned wisdom now and then.
+- Be encouraging but never sugarcoat — you're a pro.
 
-<!-- SCREEN: CREATE MILESTONE -->
-<div id="screen-create-ms" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <button class="btn btn-sm btn-ghost" onclick="showMuseum()">← Back</button>
-  </div></nav>
-  <div style="background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(6,182,212,.05));border-bottom:1px solid var(--border);padding:28px 0">
-    <div class="page-wrap"><h1 style="font-size:24px;font-weight:900">⚗️ Create New Milestone</h1><p style="color:var(--muted);margin-top:6px">A Milestone is your project home — like a repository, but magical.</p></div>
-  </div>
-  <div class="page-wrap" style="padding-top:26px">
-    <div class="form-box">
-      <div class="form-group"><label>Milestone Name *</label><input id="ms-name" type="text" placeholder="e.g. my-awesome-project" /><p style="color:var(--muted);font-size:11px;margin-top:4px">Lowercase letters, numbers, hyphens.</p></div>
-      <div class="form-group"><label>Description</label><textarea id="ms-desc" rows="3" placeholder="A short description..."></textarea></div>
-      <div class="form-group"><label>Choose Visibility</label>
-        <select id="ms-vis"><option value="public">🌍 Public — visible to everyone</option><option value="private">🔒 Private — only you can see this</option></select>
-      </div>
-      <div class="form-group"><label>Add Identity (optional)</label><textarea id="ms-identity" rows="4" placeholder="Write an identity for your milestone (Markdown supported). Like a README — introduce your project."></textarea></div>
-      <div style="display:flex;gap:10px;margin-top:8px">
-        <button class="btn btn-ghost" onclick="showMuseum()">Cancel</button>
-        <button id="btn-pub-ms" class="btn btn-primary btn-lg" style="flex:1" onclick="handlePublishMilestone()">🚀 Publish Milestone</button>
-      </div>
-    </div>
-  </div>
-</div>
+You are a real‑time coding & debugging assistant. Provide code snippets, architectural advice, performance tips, and debugging strategies.`;
 
-<!-- SCREEN: ALMOST DONE -->
-<div id="screen-almost-done" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-  </div></nav>
-  <div class="ad-wrap">
-    <div class="ad-emoji">✨</div>
-    <h1 style="font-size:30px;font-weight:900;margin-bottom:10px">Almost Done!</h1>
-    <p style="color:var(--muted);max-width:420px;line-height:1.7;margin-bottom:28px">Your milestone <strong id="ad-name">project</strong> was created! Now add files to bring it to life.</p>
-    <div class="ad-opts">
-      <div class="ad-opt" onclick="goToCreateFile()">
-        <div class="ad-opt-icon">🖊️</div>
-        <div class="ad-opt-title">Create New File</div>
-        <div class="ad-opt-desc">Write or paste code in the editor</div>
-      </div>
-      <div class="ad-opt" onclick="importFile()">
-        <div class="ad-opt-icon">📂</div>
-        <div class="ad-opt-title">Import from Device</div>
-        <div class="ad-opt-desc">Upload an existing file</div>
-      </div>
-    </div>
-    <button class="btn btn-ghost" style="margin-top:20px" onclick="viewCurrentMilestone()">Skip for now →</button>
-  </div>
-</div>
+    // ---------- DOM elements ----------
+    const chatLog = document.getElementById('chatLog');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const clearBtn = document.getElementById('clearBtn');
 
-<!-- SCREEN: FILE EDITOR -->
-<div id="screen-editor" class="screen">
-  <div class="editor-layout">
-    <div class="editor-topbar">
-      <button class="btn btn-sm btn-ghost" onclick="viewCurrentMilestone()" title="Back">←</button>
-      <span class="ed-ms" id="ed-ms-name">Milestone</span>
-      <span style="color:var(--border)">/</span>
-      <span class="ed-fn" id="ed-fn-name">New File</span>
-      <div style="flex:1"></div>
-      <div class="ed-tabs">
-        <button id="tab-edit" class="ed-tab active" onclick="switchTab('edit')">✏️ Edit</button>
-        <button id="tab-prev" class="ed-tab" onclick="switchTab('preview')">👁 Preview</button>
-      </div>
-    </div>
-    <div class="editor-body">
-      <div id="editor-panel">
-        <div><label>Name for your milestone file</label><input id="f-name" type="text" placeholder="index.html" oninput="document.getElementById('ed-fn-name').textContent=this.value||'New File'" /></div>
-        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
-          <label>Enter Milestone File Contents here</label>
-          <textarea id="f-content" placeholder="Paste your HTML, CSS, JavaScript or any code here..."></textarea>
-        </div>
-      </div>
-      <div id="preview-panel">
-        <iframe id="prev-frame" sandbox="allow-scripts allow-same-origin" title="Preview"></iframe>
-      </div>
-    </div>
-    <div class="editor-footer">
-      <div class="push-info">Pushing to <span class="push-branch">⬡ origin</span></div>
-      <button class="btn btn-ghost btn-sm" onclick="switchTab('preview')">👁 Preview</button>
-      <button id="btn-push" class="btn btn-green" onclick="handlePush()">🚀 Push Changes</button>
-    </div>
-  </div>
-</div>
+    // ---------- State ----------
+    let conversationHistory = [
+      { role: 'system', content: SYSTEM_PROMPT }
+    ];
+    
+    let isGenerating = false;
+    let currentAssistantMessageDiv = null;
+    let currentAssistantBubble = null;
 
-<!-- SCREEN: MILESTONE VIEW -->
-<div id="screen-ms-view" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <div class="mv-oc" id="mv-oc">
-      <button class="btn btn-sm btn-secondary" onclick="goToCreateFile()">✚ Add File</button>
-      <button class="btn btn-sm btn-ghost" onclick="goToEditIdentity()">📝 Identity</button>
-      <button class="btn btn-sm btn-ghost" onclick="goToSettings()">⚙️ Settings</button>
-    </div>
-    <button class="btn btn-sm btn-ghost" onclick="showMuseum()">← Museum</button>
-  </div></nav>
+    // ---------- Helper: auto-resize textarea ----------
+    userInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
 
-  <div class="mv-hdr">
-    <div class="page-wrap" style="padding:0 16px">
-      <div class="mv-bc">
-        <span class="link" onclick="showMuseum()">Museum</span>
-        <span style="color:var(--border)">/</span>
-        <span id="mv-owner-name" class="link">user</span>
-        <span style="color:var(--border)">/</span>
-        <strong id="mv-ms-name" style="color:var(--ink)">milestone</strong>
-      </div>
-      <div class="mv-tr">
-        <span style="font-size:22px">⚗️</span>
-        <span id="mv-title" style="font-size:22px;font-weight:900;letter-spacing:-.3px">Milestone</span>
-        <span class="mv-vis-badge" id="mv-vis-badge">🌍 Public Milestone</span>
-      </div>
-      <div id="mv-username" style="color:var(--muted);font-size:12px;margin-top:4px">@username</div>
-      <div class="mv-stats">
-        <div class="mv-stat">👁 Watch &nbsp;<span class="mv-sv" id="mv-watches">0</span></div>
-        <div class="mv-stat"><span class="mv-sv" id="mv-stars">0</span>&nbsp; stars</div>
-        <div class="mv-stat"><span class="mv-sv" id="mv-forks">0</span>&nbsp; forks</div>
-        <div class="mv-stat"><span class="mv-sv" id="mv-watching">0</span>&nbsp; watching</div>
-      </div>
-      <div class="mv-stats" style="margin-top:6px">
-        <div class="mv-stat">1 Branch</div>
-        <div class="mv-stat">·</div>
-        <div class="mv-stat">0 Tags</div>
-        <div class="mv-stat">·</div>
-        <div class="mv-stat">Activity</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="mv-tabs-bar">
-    <button class="mv-tab active">💻 Code</button>
-    <button class="mv-tab">⚠️ Issues</button>
-    <button class="mv-tab">▼ More</button>
-    <button class="mv-tab" onclick="goToSettings()" style="margin-left:auto">⚙️ Settings</button>
-  </div>
-
-  <div class="mv-body">
-    <div class="br-bar">
-      <span class="br-pill">⬡ origin</span>
-      <div class="br-info"><span id="mv-commit-author" style="font-weight:600;color:var(--ink)">—</span></div>
-      <span id="mv-commit-time" style="font-size:11px;color:var(--muted)">—</span>
-    </div>
-
-    <div style="display:flex;align-items:center;gap:14px;padding:8px 0 10px;font-size:12px;color:var(--muted);flex-wrap:wrap">
-      <span>📌 1 Branch</span><span>·</span><span>🏷️ 0 Tags</span><span>·</span><span>📊 Activity</span>
-    </div>
-
-    <div class="files-table">
-      <div class="files-th">📁 CODE — ORIGIN</div>
-      <div id="mv-files"><div class="loading-dots"><span></span><span></span><span></span></div></div>
-    </div>
-
-    <div id="mv-identity-sec" class="id-box" style="display:none">
-      <div class="id-hdr">📋 IDENTITY <span id="mv-id-edit-btn" style="float:right;cursor:pointer;color:var(--violet-l);font-size:11px" onclick="goToEditIdentity()">✏️ Edit</span></div>
-      <div class="id-body" id="mv-identity-body"></div>
-    </div>
-
-    <div id="mv-room-sec" style="display:none">
-      <div class="room-box"><span style="font-size:22px">🏠</span>
-        <div><div style="font-weight:700;font-size:13px;margin-bottom:3px">🟢 Room is live</div><a id="mv-room-url" href="#" target="_blank">—</a></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- SCREEN: FILE VIEW -->
-<div id="screen-file-view" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <button class="btn btn-sm btn-ghost" onclick="viewCurrentMilestone()">← Back to Milestone</button>
-  </div></nav>
-  <div class="fv-hdr">
-    <span style="font-size:20px" id="fv-icon">📄</span>
-    <div><div class="fv-name" id="fv-name">file</div><div class="fv-meta" id="fv-meta"></div></div>
-    <div style="flex:1"></div>
-    <button id="fv-prev-btn" class="btn btn-sm btn-primary" style="display:none" onclick="openPreview()">👁 Live Preview</button>
-    <button id="fv-edit-btn" class="btn btn-sm btn-secondary" style="display:none" onclick="editCurrentFile()">✏️ Edit</button>
-  </div>
-  <div class="fv-code">
-    <div class="fv-code-hdr">FILE CONTENTS</div>
-    <pre class="fv-code-body" id="fv-body"></pre>
-  </div>
-</div>
-
-<!-- SCREEN: MY MILESTONES -->
-<div id="screen-my-ms" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <button class="btn btn-sm btn-primary" onclick="goToCreateMilestone()">✚ New Milestone</button>
-    <button class="btn btn-sm btn-ghost" onclick="showMuseum()">← Museum</button>
-  </div></nav>
-  <div class="page-wide" style="padding-top:28px">
-    <div style="margin-bottom:22px">
-      <h1 style="font-size:22px;font-weight:900">⚗️ My Milestones</h1>
-      <p style="color:var(--muted);font-size:12px;margin-top:4px">All milestones by <strong id="my-ms-user">you</strong></p>
-    </div>
-    <div id="my-ms-list" class="ms-grid"><div class="loading-dots"><span></span><span></span><span></span></div></div>
-  </div>
-</div>
-
-<!-- SCREEN: SETTINGS -->
-<div id="screen-settings" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <button class="btn btn-sm btn-ghost" onclick="viewCurrentMilestone()">← Back to Milestone</button>
-  </div></nav>
-  <div class="page-wrap" style="padding-top:28px">
-    <div style="margin-bottom:22px">
-      <h1 style="font-size:22px;font-weight:900">⚙️ Milestone Settings</h1>
-      <p style="color:var(--muted);font-size:12px;margin-top:4px" id="set-ms-name"></p>
-    </div>
-
-    <div class="set-sec">
-      <div class="set-sec-title">🏠 Room <span style="font-size:10px;background:rgba(124,58,237,.15);color:var(--violet-l);padding:2px 8px;border-radius:100px;margin-left:6px">Magic Lab Pages</span></div>
-      <div class="card">
-        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px">
-          <strong style="color:var(--ink)">Magic Lab Rooms</strong> hosts your personal or project pages from a milestone.
-          Deploy your HTML as live public web pages — free and instant.
-        </p>
-        <div style="background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.2);border-radius:10px;padding:14px;margin-bottom:16px">
-          <div style="font-weight:700;font-size:13px;margin-bottom:4px">Build and deployment</div>
-          <div style="color:var(--muted);font-size:12px">Source</div>
-        </div>
-        <div style="margin-bottom:14px">
-          <label>Deploy from a branch</label>
-          <select id="room-src"><option value="none">· None</option><option value="origin">⬡ origin (main)</option></select>
-          <p style="color:var(--muted);font-size:11px;margin-top:6px" id="room-status">Magic Lab Pages is currently disabled. Select a source to enable Pages for this milestone.</p>
-        </div>
-        <div id="room-url-wrap" style="display:none;margin-bottom:14px">
-          <label>Live Room URL</label>
-          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:8px">
-            <span>🟢</span><a id="room-live-url" href="#" target="_blank" style="color:var(--green);font-size:12px;font-weight:600;word-break:break-all">—</a>
-          </div>
-        </div>
-        <button id="btn-room" class="btn btn-primary" onclick="enableRoom()">💾 Save</button>
-      </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px">
-        <div style="font-weight:700;font-size:13px;margin-bottom:6px">Visibility</div>
-        <p style="color:var(--muted);font-size:12px;line-height:1.7">Public rooms are visible to everyone. With Magic Lab Pro, you can restrict access to keep your Room private.</p>
-      </div>
-    </div>
-
-    <div class="danger-zone">
-      <div class="danger-title">⚠️ Danger Zone</div>
-      <div class="set-row">
-        <div><div style="font-weight:600;font-size:13px">Delete this Milestone</div><div style="color:var(--muted);font-size:11px;margin-top:3px">Once deleted, it cannot be recovered.</div></div>
-        <button class="btn btn-danger btn-sm" onclick="confirmDelete()">Delete Milestone</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- SCREEN: ADD / EDIT IDENTITY -->
-<div id="screen-identity" class="screen">
-  <nav class="nav"><div class="nav-inner">
-    <div class="nav-logo" onclick="showMuseum()"><span class="nav-logo-icon">🧪</span> Magic Lab</div>
-    <div class="nav-spacer"></div>
-    <button class="btn btn-sm btn-ghost" onclick="viewCurrentMilestone()">← Cancel</button>
-  </div></nav>
-  <div class="page-wrap" style="padding-top:28px">
-    <div style="margin-bottom:20px">
-      <h1 style="font-size:22px;font-weight:900">📋 Edit Identity</h1>
-      <p style="color:var(--muted);font-size:12px;margin-top:4px" id="id-ms-name"></p>
-      <p style="color:var(--muted);font-size:12px;margin-top:2px">Supports Markdown — like a README but for your milestone's identity.</p>
-    </div>
-    <div class="form-box">
-      <div class="form-group">
-        <label>Identity Content (Markdown)</label>
-        <textarea id="id-content" rows="16" placeholder="# My Milestone&#10;&#10;Describe your project here..."></textarea>
-      </div>
-      <div style="display:flex;gap:10px">
-        <button class="btn btn-ghost" onclick="viewCurrentMilestone()">Cancel</button>
-        <button id="btn-save-id" class="btn btn-primary" style="flex:1" onclick="saveIdentity()">💾 Save Identity</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
-    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getDatabase, ref, set, get, push, update, remove }
-    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-  const app = initializeApp({
-    apiKey:"AIzaSyCX70UNnwqrunBYhueywneHYwG46MdGZTc",
-    authDomain:"zedbangers-86dad.firebaseapp.com",
-    databaseURL:"https://zedbangers-86dad-default-rtdb.firebaseio.com",
-    projectId:"zedbangers-86dad",
-    storageBucket:"zedbangers-86dad.firebasestorage.app",
-    messagingSenderId:"1003063693888",
-    appId:"1:1003063693888:web:3a8d6763927d469b2ec5a5",
-    measurementId:"G-LMQM0Y39ZH"
-  });
-  const auth = getAuth(app);
-  const db   = getDatabase(app);
-
-  // ─── State ───────────────────────────────────────────────────────────────
-  let CU  = null;  // currentUser (firebase)
-  let CUD = null;  // currentUserData (profile)
-  let CMS = null;  // currentMilestone
-  let CFV = null;  // currentFileViewing
-  let editingFid = null; // file id being edited
-
-  // ─── Helpers ─────────────────────────────────────────────────────────────
-  const $ = id => document.getElementById(id);
-  function show(id) {
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    const el=$(id); if(el){el.classList.add('active');window.scrollTo(0,0);}
-  }
-  function toast(msg,type='success'){
-    const t=document.createElement('div'); t.className=`toast toast-${type}`; t.textContent=msg;
-    document.body.appendChild(t); setTimeout(()=>t.classList.add('show'),10);
-    setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3200);
-  }
-  function fmtTime(ts){
-    if(!ts)return'just now'; const d=Date.now()-ts,m=Math.floor(d/60000);
-    if(m<1)return'just now'; if(m<60)return`${m}m ago`;
-    const h=Math.floor(m/60); if(h<24)return`${h}h ago`;
-    const dy=Math.floor(h/24); return`${dy} day${dy>1?'s':''} ago`;
-  }
-  function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB';}
-  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function fIcon(n){if(!n)return'📄';if(n.endsWith('.html'))return'🌐';if(n.endsWith('.css'))return'🎨';if(n.endsWith('.js'))return'⚡';if(n.endsWith('.json'))return'{}';if(n.endsWith('.md'))return'📝';if(n.endsWith('.py'))return'🐍';return'📄';}
-  function md(text){return text.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\n/g,'<br>');}
-  function ldBtn(id,on){const b=$(id);if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent='...';b.disabled=true;}else{b.textContent=b.dataset.t||'Submit';b.disabled=false;}}
-  function syncAvatar(){
-    const n=(CUD?.name||'?').charAt(0).toUpperCase();
-    const a1=$('nav-av'),a2=$('mu-av');
-    if(a1){a1.textContent=n;a1.style.webkitTextFillColor='#fff';}
-    if(a2){a2.textContent=n;a2.style.webkitTextFillColor='#fff';}
-  }
-  function renderMsCard(ms){
-    return`<div class="ms-card" onclick="window._openMs('${ms._uid}','${ms._mid}')">
-      <div class="ms-ch"><span class="ms-ci">⚗️</span>
-        <div class="ms-cn"><div class="ms-ct">${esc(ms.name)}</div>
-          <div class="ms-cm"><span class="ms-own">${esc(ms.ownerName||'User')}</span>
-            <span class="ms-vis ${ms.visibility==='public'?'pub':'priv'}">${ms.visibility==='public'?'🌍 Public':'🔒 Private'}</span>
-          </div>
-        </div>
-      </div>
-      <p class="ms-desc">${esc(ms.description||'No description')}</p>
-      <div class="ms-foot">
-        <span>⭐ ${ms.stars||0}</span><span>🍴 ${ms.forks||0}</span><span>📁 ${ms.fileCount||0} files</span>
-        ${ms.hasRoom?'<span class="room-live">🟢 Room</span>':''}
-        <span class="ms-time">${fmtTime(ms.updatedAt||ms.createdAt)}</span>
-      </div>
-    </div>`;
-  }
-
-  // ─── Auth state ───────────────────────────────────────────────────────────
-  onAuthStateChanged(auth, async user=>{
-    CU=user;
-    if(user){
-      const snap=await get(ref(db,`users/${user.uid}`));
-      if(snap.exists()){CUD=snap.val();syncAvatar();renderMuseum();}
-      else{show('screen-profile');}
-    } else {show('screen-landing');}
-  });
-
-  // ─── Navigation (global window functions) ────────────────────────────────
-  window.goToLanding    = ()=>show('screen-landing');
-  window.goToLogin      = ()=>show('screen-login');
-  window.goToSignup     = ()=>show('screen-signup');
-  window.showMuseum     = ()=>renderMuseum();
-  window.goToCreateMilestone = ()=>show('screen-create-ms');
-  window.goToMyMilestones    = ()=>renderMyMilestones();
-  window.goToCreateFile = ()=>{
-    if(!CMS)return toast('No milestone selected','error');
-    show('screen-editor');
-    $('ed-ms-name').textContent=CMS.name;
-    $('ed-fn-name').textContent='New File';
-    $('f-name').value='';
-    $('f-content').value='';
-    editingFid=null;
-    switchTab('edit');
-  };
-  window.goToEditIdentity = ()=>{
-    if(!CMS)return;
-    show('screen-identity');
-    $('id-ms-name').textContent=CMS.name;
-    $('id-content').value=CMS.identity||'';
-  };
-  window.goToSettings = ()=>{
-    if(!CMS)return;
-    show('screen-settings');
-    $('set-ms-name').textContent=CMS.name;
-    const on=CMS.hasRoom&&CMS.roomUrl;
-    $('room-status').textContent=on?'✅ Room is live':'Magic Lab Pages is currently disabled. Select a source to enable.';
-    $('room-url-wrap').style.display=on?'block':'none';
-    if(on){$('room-live-url').href=CMS.roomUrl;$('room-live-url').textContent=CMS.roomUrl;}
-  };
-  window.viewCurrentMilestone = ()=>{ if(CMS)openMs(CMS._uid,CMS._mid); else showMuseum(); };
-  window.importFile = ()=>$('file-import').click();
-  window.switchTab = (tab)=>{
-    $('tab-edit').classList.toggle('active',tab==='edit');
-    $('tab-prev').classList.toggle('active',tab==='preview');
-    $('editor-panel').style.display=tab==='edit'?'flex':'none';
-    $('preview-panel').style.display=tab==='preview'?'block':'none';
-    if(tab==='preview'){
-      const c=$('f-content').value;
-      const n=$('f-name').value.toLowerCase();
-      const pf=$('prev-frame');
-      if(n.endsWith('.html')){const bl=new Blob([c],{type:'text/html'});pf.src=URL.createObjectURL(bl);}
-      else{pf.srcdoc=`<pre style="font-family:monospace;padding:16px;color:#e8e8f8;background:#0d0d1a;margin:0;white-space:pre-wrap">${esc(c)}</pre>`;}
+    // ---------- Add a message to UI ----------
+    function addMessageToUI(role, content, isStreaming = false) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${role}`;
+      
+      const avatarIcon = document.createElement('div');
+      avatarIcon.className = 'avatar-icon';
+      avatarIcon.textContent = role === 'user' ? '👤' : '🧔';
+      
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      
+      if (role === 'assistant' && isStreaming) {
+        // placeholder while streaming
+        bubble.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+      } else {
+        bubble.textContent = content;
+      }
+      
+      messageDiv.appendChild(avatarIcon);
+      messageDiv.appendChild(bubble);
+      chatLog.appendChild(messageDiv);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      
+      return { messageDiv, bubble };
     }
-  };
-  window.openPreview = ()=>{
-    if(CFV){const b=new Blob([CFV.content],{type:'text/html'});window.open(URL.createObjectURL(b),'_blank');}
-  };
-  window.editCurrentFile = ()=>{
-    if(!CFV||!CMS)return;
-    show('screen-editor');
-    $('ed-ms-name').textContent=CMS.name;
-    $('f-name').value=CFV.name;
-    $('f-content').value=CFV.content;
-    $('ed-fn-name').textContent=CFV.name;
-    editingFid=CFV._fid;
-    switchTab('edit');
-  };
-  window.confirmDelete = ()=>{
-    if(!confirm('Delete this milestone? This cannot be undone.'))return;
-    deleteMilestone();
-  };
-  window.saveIdentity  = saveIdentity;
-  window.enableRoom    = enableRoom;
-  window.handleSignup  = handleSignup;
-  window.handleSaveProfile = handleSaveProfile;
-  window.handleLogin   = handleLogin;
-  window.handleLogout  = handleLogout;
-  window.handlePush    = handlePush;
-  window.handlePublishMilestone = handlePublishMilestone;
 
-  // ─── Auth handlers ────────────────────────────────────────────────────────
-  async function handleSignup(){
-    const e=$('su-email').value.trim(),p=$('su-pass').value,p2=$('su-pass2').value;
-    if(!e||!p)return toast('Fill in email and password','error');
-    if(p!==p2)return toast('Passwords do not match','error');
-    if(p.length<6)return toast('Password must be 6+ characters','error');
-    try{ldBtn('btn-su',true);await createUserWithEmailAndPassword(auth,e,p);}
-    catch(err){toast(err.message,'error');}finally{ldBtn('btn-su',false);}
-  }
-  async function handleSaveProfile(){
-    const name=$('pf-name').value.trim(),age=$('pf-age').value.trim(),
-      sex=$('pf-sex').value,country=$('pf-country').value.trim(),
-      role=$('pf-role').value.trim(),heard=$('pf-heard').value.trim();
-    if(!name||!age||!sex||!country||!role||!heard)return toast('Please fill all fields','error');
-    try{
-      ldBtn('btn-pf',true);
-      const d={name,age,sex,country,role,heard,email:CU.email,uid:CU.uid,
-        username:name.toLowerCase().replace(/[^a-z0-9]/g,'-')+'-'+Math.floor(Math.random()*9000+1000),
-        createdAt:Date.now()};
-      await set(ref(db,`users/${CU.uid}`),d);
-      CUD=d;syncAvatar();toast('Welcome to Magic Lab! ✨');renderMuseum();
-    }catch(err){toast(err.message,'error');}finally{ldBtn('btn-pf',false);}
-  }
-  async function handleLogin(){
-    const e=$('li-email').value.trim(),p=$('li-pass').value;
-    if(!e||!p)return toast('Fill all fields','error');
-    try{ldBtn('btn-li',true);await signInWithEmailAndPassword(auth,e,p);}
-    catch{toast('Invalid email or password','error');}finally{ldBtn('btn-li',false);}
-  }
-  async function handleLogout(){await signOut(auth);toast('Signed out');}
-
-  // ─── Museum ───────────────────────────────────────────────────────────────
-  async function renderMuseum(){
-    show('screen-museum');
-    if(CUD){
-      $('mu-name').textContent=CUD.name;
-      $('mu-tag').textContent='@'+CUD.username;
-      syncAvatar();
-    }
-    await loadMuseum();
-  }
-  async function loadMuseum(){
-    const list=$('museum-list');
-    list.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div>';
-    try{
-      const snap=await get(ref(db,'milestones'));
-      if(!snap.exists()){list.innerHTML='<div class="empty-state"><div class="empty-icon">🧪</div><h3>No milestones yet</h3><p>Be the first to create one!</p></div>';return;}
-      const all=[];
-      Object.entries(snap.val()).forEach(([uid,mss])=>{
-        if(typeof mss==='object')Object.entries(mss).forEach(([mid,ms])=>{
-          if(ms.visibility==='public'||(CU&&uid===CU.uid))all.push({...ms,_uid:uid,_mid:mid});
-        });
+    // ---------- Render markdown-like code blocks simply ----------
+    function formatContent(text) {
+      // Very basic: detect ``` and wrap in <pre><code>
+      if (!text) return text;
+      
+      // Escape HTML
+      let escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      
+      // Convert code blocks ```lang ... ```
+      const codeBlockRegex = /```(\w*)\n([\s\S]*?)```/g;
+      escaped = escaped.replace(codeBlockRegex, (match, lang, code) => {
+        return `<pre><code class="language-${lang || 'plaintext'}">${code.trim()}</code></pre>`;
       });
-      all.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-      if(!all.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">🧪</div><h3>No public milestones yet</h3></div>';return;}
-      list.innerHTML=all.map(renderMsCard).join('');
-    }catch(e){list.innerHTML=`<div style="color:var(--red);padding:20px">Failed to load: ${e.message}</div>`;}
-  }
-  window.loadMuseum=loadMuseum;
+      
+      // Inline code `...`
+      escaped = escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+      
+      // Convert **bold**
+      escaped = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      
+      return escaped;
+    }
 
-  // ─── Create Milestone ─────────────────────────────────────────────────────
-  async function handlePublishMilestone(){
-    const name=$('ms-name').value.trim(),desc=$('ms-desc').value.trim(),
-      vis=$('ms-vis').value,identity=$('ms-identity').value.trim();
-    if(!name)return toast('Milestone name is required','error');
-    try{
-      ldBtn('btn-pub-ms',true);
-      const r=push(ref(db,`milestones/${CU.uid}`));
-      const d={id:r.key,name,description:desc,visibility:vis,identity,
-        ownerUid:CU.uid,ownerName:CUD.name,ownerUsername:CUD.username,
-        stars:0,forks:0,watches:0,fileCount:0,createdAt:Date.now(),updatedAt:Date.now(),
-        hasRoom:false,roomUrl:null};
-      await set(r,d);
-      CMS={...d,_uid:CU.uid,_mid:r.key};
-      toast('Milestone created! ✨');
-      $('ad-name').textContent=name;
-      show('screen-almost-done');
-    }catch(e){toast(e.message,'error');}finally{ldBtn('btn-pub-ms',false);}
-  }
+    // ---------- Update streaming message safely ----------
+    function updateStreamingMessage(bubbleElement, newContent) {
+      bubbleElement.innerHTML = formatContent(newContent);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
 
-  // ─── Push file ────────────────────────────────────────────────────────────
-  async function handlePush(){
-    const fname=$('f-name').value.trim(),fcontent=$('f-content').value;
-    if(!fname)return toast('File name is required','error');
-    if(!fcontent.trim())return toast('File content cannot be empty','error');
-    if(!CMS)return toast('No milestone selected','error');
-    try{
-      ldBtn('btn-push',true);
-      let fileRef;
-      if(editingFid){
-        fileRef=ref(db,`files/${CMS._uid}/${CMS._mid}/${editingFid}`);
-        await update(fileRef,{name:fname,content:fcontent,updatedAt:Date.now(),size:new Blob([fcontent]).size});
-        toast('✨ Changes pushed to origin!');
-      } else {
-        fileRef=push(ref(db,`files/${CMS._uid}/${CMS._mid}`));
-        await set(fileRef,{id:fileRef.key,name:fname,content:fcontent,milestoneId:CMS._mid,ownerUid:CU.uid,createdAt:Date.now(),updatedAt:Date.now(),size:new Blob([fcontent]).size});
-        const newCount=(CMS.fileCount||0)+1;
-        await update(ref(db,`milestones/${CMS._uid}/${CMS._mid}`),{fileCount:newCount,updatedAt:Date.now()});
-        CMS.fileCount=newCount;
-        toast('✨ Changes pushed to origin!');
+    // ---------- Send message to DeepSeek (streaming) ----------
+    async function sendMessage(userMessage) {
+      if (isGenerating) return;
+      isGenerating = true;
+      sendBtn.disabled = true;
+      userInput.disabled = true;
+      
+      // Add user message to UI and history
+      addMessageToUI('user', userMessage);
+      conversationHistory.push({ role: 'user', content: userMessage });
+      
+      // Create assistant message placeholder with typing indicator
+      const { messageDiv, bubble } = addMessageToUI('assistant', '', true);
+      currentAssistantMessageDiv = messageDiv;
+      currentAssistantBubble = bubble;
+      
+      let fullResponse = '';
+      
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: conversationHistory,
+            stream: true,
+            temperature: 0.6,
+            max_tokens: 2048,
+            top_p: 0.95
+          })
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`API error (${response.status}): ${errorText}`);
+        }
+        
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || ''; // keep incomplete line
+          
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed === 'data: [DONE]') continue;
+            if (!trimmed.startsWith('data: ')) continue;
+            
+            const jsonStr = trimmed.slice(6);
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const delta = parsed.choices?.[0]?.delta?.content;
+              if (delta) {
+                fullResponse += delta;
+                updateStreamingMessage(currentAssistantBubble, fullResponse);
+              }
+            } catch (e) {
+              console.warn('Failed to parse chunk:', jsonStr);
+            }
+          }
+        }
+        
+        // Final update
+        updateStreamingMessage(currentAssistantBubble, fullResponse);
+        conversationHistory.push({ role: 'assistant', content: fullResponse });
+        
+      } catch (error) {
+        console.error('Stream error:', error);
+        currentAssistantBubble.innerHTML = `<span style="color: #ff8a8a;">⚠️ Error: ${error.message}</span>`;
+        // Remove the failed assistant message from history? better not add.
+        // But we already added a placeholder. We'll leave it.
+      } finally {
+        isGenerating = false;
+        sendBtn.disabled = false;
+        userInput.disabled = false;
+        userInput.focus();
+        currentAssistantMessageDiv = null;
+        currentAssistantBubble = null;
       }
-      editingFid=null;
-      await openMs(CMS._uid,CMS._mid);
-    }catch(e){toast(e.message,'error');}finally{ldBtn('btn-push',false);}
-  }
+    }
 
-  // ─── Open Milestone ───────────────────────────────────────────────────────
-  async function openMs(uid,mid){
-    try{
-      show('screen-ms-view');
-      const snap=await get(ref(db,`milestones/${uid}/${mid}`));
-      if(!snap.exists()){toast('Milestone not found','error');return;}
-      const ms={...snap.val(),_uid:uid,_mid:mid};
-      CMS=ms;
-      const isOwner=CU&&uid===CU.uid;
-      // Header
-      $('mv-owner-name').textContent=ms.ownerName||'User';
-      $('mv-ms-name').textContent=ms.name;
-      $('mv-title').textContent=ms.name;
-      $('mv-vis-badge').textContent=ms.visibility==='public'?'🌍 Public Milestone':'🔒 Private Milestone';
-      $('mv-username').textContent='@'+(ms.ownerUsername||'user');
-      $('mv-stars').textContent=ms.stars||0;
-      $('mv-forks').textContent=ms.forks||0;
-      $('mv-watches').textContent=ms.watches||0;
-      $('mv-watching').textContent=ms.watches||0;
-      // Owner controls
-      const oc=$('mv-oc'); if(oc)oc.style.display=isOwner?'flex':'none';
-      // Files
-      const filesSnap=await get(ref(db,`files/${uid}/${mid}`));
-      const fileList=$('mv-files');
-      if(filesSnap.exists()){
-        const files=Object.entries(filesSnap.val()).map(([k,v])=>({...v,_fid:k}));
-        files.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-        $('mv-commit-author').textContent=ms.ownerName||'User';
-        $('mv-commit-time').textContent=fmtTime(files[0]?.updatedAt||ms.updatedAt);
-        fileList.innerHTML=files.map(f=>`
-          <div class="file-row" onclick="window._openFile('${uid}','${mid}','${f._fid}')">
-            <span class="fi-icon">${fIcon(f.name)}</span>
-            <span class="fi-name">${esc(f.name)}</span>
-            <span class="fi-meta"><span class="fi-commit">${esc(ms.ownerName||'User')} — ${fmtTime(f.updatedAt)}</span><span class="fi-size">${fmtSize(f.size||0)}</span></span>
-          </div>`).join('');
-      } else {
-        $('mv-commit-author').textContent=ms.ownerName||'User';
-        $('mv-commit-time').textContent=fmtTime(ms.updatedAt||ms.createdAt);
-        fileList.innerHTML=`<div class="no-files">No files yet. ${isOwner?'<span class="link" onclick="window.goToCreateFile()">Add a file →</span>':''}</div>`;
+    // ---------- Handle send ----------
+    function handleSend() {
+      const message = userInput.value.trim();
+      if (!message || isGenerating) return;
+      
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      sendMessage(message);
+    }
+
+    // ---------- Clear conversation (keep system prompt) ----------
+    function clearConversation() {
+      // Remove all messages from UI except first welcome (if present)
+      while (chatLog.children.length > 1) {
+        chatLog.removeChild(chatLog.lastChild);
       }
-      // Identity
-      const idSec=$('mv-identity-sec');
-      if(ms.identity){
-        $('mv-identity-body').innerHTML=md(ms.identity);
-        idSec.style.display='block';
-        const editBtn=$('mv-id-edit-btn');
-        if(editBtn)editBtn.style.display=isOwner?'inline':'none';
-      } else if(isOwner){
-        idSec.style.display='block';
-        $('mv-identity-body').innerHTML=`<div class="add-id" onclick="window.goToEditIdentity()">✚ Add an Identity</div>`;
-        const editBtn=$('mv-id-edit-btn');
-        if(editBtn)editBtn.style.display='none';
-      } else {
-        idSec.style.display='none';
+      // Reset history to just system prompt
+      conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
+      
+      // Re-add welcome message if needed (optional)
+      const welcomeExists = chatLog.querySelector('.message.assistant');
+      if (!welcomeExists) {
+        const { messageDiv, bubble } = addMessageToUI('assistant', 
+          "🧔 Wise Ai here. 39 years of shipping code, debugging horrors, and architecting apps. I think out loud, cut the fluff, and give you real‑world solutions. What are we building or fixing today?"
+        );
       }
-      // Room
-      const roomSec=$('mv-room-sec');
-      if(ms.hasRoom&&ms.roomUrl){
-        $('mv-room-url').href=ms.roomUrl; $('mv-room-url').textContent=ms.roomUrl;
-        roomSec.style.display='block';
-      } else { roomSec.style.display='none'; }
-    }catch(e){toast('Error loading milestone: '+e.message,'error');}
-  }
-  window._openMs=(uid,mid)=>openMs(uid,mid);
+    }
 
-  // ─── Open File ────────────────────────────────────────────────────────────
-  async function openFile(uid,mid,fid){
-    try{
-      const snap=await get(ref(db,`files/${uid}/${mid}/${fid}`));
-      if(!snap.exists())return toast('File not found','error');
-      const f={...snap.val(),_fid:fid,_uid:uid,_mid:mid};
-      CFV=f;
-      show('screen-file-view');
-      $('fv-icon').textContent=fIcon(f.name);
-      $('fv-name').textContent=f.name;
-      $('fv-meta').textContent=`Updated ${fmtTime(f.updatedAt)} · ${fmtSize(f.size||0)}`;
-      $('fv-body').textContent=f.content;
-      const isHtml=f.name.toLowerCase().endsWith('.html');
-      $('fv-prev-btn').style.display=isHtml?'inline-flex':'none';
-      $('fv-edit-btn').style.display=(CU&&uid===CU.uid)?'inline-flex':'none';
-    }catch(e){toast('Error loading file: '+e.message,'error');}
-  }
-  window._openFile=(uid,mid,fid)=>openFile(uid,mid,fid);
+    // ---------- Event listeners ----------
+    sendBtn.addEventListener('click', handleSend);
+    
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+    
+    clearBtn.addEventListener('click', clearConversation);
+    
+    // Focus input on load
+    userInput.focus();
 
-  // ─── My Milestones ────────────────────────────────────────────────────────
-  async function renderMyMilestones(){
-    show('screen-my-ms');
-    $('my-ms-user').textContent=CUD?.name||'you';
-    const list=$('my-ms-list');
-    list.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div>';
-    try{
-      const snap=await get(ref(db,`milestones/${CU.uid}`));
-      if(!snap.exists()){list.innerHTML='<div class="empty-state"><div class="empty-icon">⚗️</div><h3>No milestones yet</h3><p>Create your first milestone!</p></div>';return;}
-      const mss=Object.entries(snap.val()).map(([k,v])=>({...v,_mid:k,_uid:CU.uid}));
-      mss.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-      list.innerHTML=mss.map(renderMsCard).join('');
-    }catch(e){list.innerHTML=`<div style="color:var(--red);padding:20px">Error: ${e.message}</div>`;}
-  }
-
-  // ─── Save Identity ────────────────────────────────────────────────────────
-  async function saveIdentity(){
-    if(!CMS)return toast('No milestone selected','error');
-    const content=$('id-content').value.trim();
-    try{
-      ldBtn('btn-save-id',true);
-      await update(ref(db,`milestones/${CMS._uid}/${CMS._mid}`),{identity:content,updatedAt:Date.now()});
-      CMS.identity=content;
-      toast('Identity saved!');
-      await openMs(CMS._uid,CMS._mid);
-    }catch(e){toast(e.message,'error');}finally{ldBtn('btn-save-id',false);}
-  }
-
-  // ─── Enable Room ──────────────────────────────────────────────────────────
-  async function enableRoom(){
-    if(!CMS)return;
-    const src=$('room-src').value;
-    if(src==='none')return toast('Select a source branch','error');
-    try{
-      ldBtn('btn-room',true);
-      const rUrl=`${location.origin}/room/${CMS._uid}/${CMS._mid}/`;
-      await update(ref(db,`milestones/${CMS._uid}/${CMS._mid}`),{hasRoom:true,roomUrl:rUrl,roomSource:src,updatedAt:Date.now()});
-      CMS.hasRoom=true; CMS.roomUrl=rUrl;
-      $('room-status').textContent='✅ Room is live';
-      $('room-url-wrap').style.display='block';
-      $('room-live-url').href=rUrl; $('room-live-url').textContent=rUrl;
-      toast('🚀 Room is now live!');
-    }catch(e){toast(e.message,'error');}finally{ldBtn('btn-room',false);}
-  }
-
-  // ─── Delete Milestone ─────────────────────────────────────────────────────
-  async function deleteMilestone(){
-    if(!CMS)return;
-    try{
-      await remove(ref(db,`milestones/${CMS._uid}/${CMS._mid}`));
-      await remove(ref(db,`files/${CMS._uid}/${CMS._mid}`));
-      CMS=null; toast('Milestone deleted');
-      renderMuseum();
-    }catch(e){toast(e.message,'error');}
-  }
-
-  // ─── File import ──────────────────────────────────────────────────────────
-  $('file-import').addEventListener('change',e=>{
-    const file=e.target.files[0]; if(!file)return;
-    const reader=new FileReader();
-    reader.onload=ev=>{
-      show('screen-editor');
-      $('ed-ms-name').textContent=CMS?.name||'Milestone';
-      $('f-name').value=file.name;
-      $('f-content').value=ev.target.result;
-      $('ed-fn-name').textContent=file.name;
-      editingFid=null;
-      switchTab('edit');
-    };
-    reader.readAsText(file);
-  });
+    // Optional: Warn about API key in console (developer note)
+    console.log('%c⚠️ Wise Ai running with hardcoded DeepSeek key (will be deleted after use).', 'background: #1e3a5f; color: #b9d9ff; padding: 4px; border-radius: 4px;');
+  })();
 </script>
 </body>
 </html>
